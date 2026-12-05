@@ -1,4 +1,7 @@
-<img src="frontend/public/medicare-logo.png" alt="Medicare" width="240">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/medicare-logo-dark.svg">
+  <img src="frontend/public/medicare-logo.png" alt="Medicare" width="240">
+</picture>
 
 # Medication management for care homes
 
