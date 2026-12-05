@@ -6,7 +6,7 @@ Medicare is a mobile-first app for managing medication rounds in an old-age home
 
 ![A caregiver checks a tablet at a care station, and another caregiver talks with a resident](docs/images/medicare-care-home.png)
 
-*AI-generated promotional imagery.*
+
 
 ## Try the frontend
 
