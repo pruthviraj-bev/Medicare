@@ -1,0 +1,47 @@
+import { useEffect, useState } from 'react';
+import api, { errorMessage } from '../../api';
+
+// Manager home: today's numbers from GET /api/dashboard/summary.
+// Person B / C: add links or more cards here as your pages are finished.
+export default function ManagerDashboard() {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api.get('/dashboard/summary').then((res) => setData(res.data)).catch((e) => setError(errorMessage(e)));
+  }, []);
+
+  if (error) return <div className="error-box" role="alert">{error}</div>;
+  if (!data) return <p className="muted">Loading...</p>;
+
+  const d = data.doses_today;
+  return (
+    <section>
+      <h2>Dashboard</h2>
+      <h3 className="section-title">Today's doses</h3>
+      <div className="tiles">
+        <Tile label="Total" value={d.total} />
+        <Tile label="Given" value={d.given} tone="good" />
+        <Tile label="Pending" value={d.pending} />
+        <Tile label="Missed" value={d.missed} tone={d.missed ? 'bad' : undefined} />
+      </div>
+
+      <h3 className="section-title">Home</h3>
+      <div className="tiles">
+        <Tile label="Residents" value={data.residents} />
+        <Tile label="Caregivers" value={data.caregivers} />
+        <Tile label="Low stock" value={data.low_stock_count} tone={data.low_stock_count ? 'warn' : undefined} />
+        <Tile label="Expiring soon" value={data.expiring_soon_count} tone={data.expiring_soon_count ? 'warn' : undefined} />
+      </div>
+    </section>
+  );
+}
+
+function Tile({ label, value, tone }) {
+  return (
+    <div className={`tile ${tone ? `tile-${tone}` : ''}`}>
+      <span className="tile-value">{value}</span>
+      <span className="tile-label">{label}</span>
+    </div>
+  );
+}
