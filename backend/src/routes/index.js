@@ -6,13 +6,13 @@ router.get('/health', (req, res) => res.json({ status: 'ok' }));
 
 // ---- Person A -------------------------------------------------------------
 router.use('/auth', require('./auth'));
-// router.use('/doses', require('./doses'));
-// router.use('/dashboard', require('./dashboard'));
+router.use('/doses', require('./doses'));
+router.use('/dashboard', require('./dashboard'));
 
 // ---- Person B -------------------------------------------------------------
-// router.use('/users', require('./users'));
-// router.use('/residents', require('./residents'));
-// router.use('/health-reports', require('./healthReports'));
+router.use('/users', require('./users'));
+router.use('/residents', require('./residents'));
+router.use('/health-reports', require('./healthReports'));
 
 // ---- Person C -------------------------------------------------------------
 // router.use('/medicines', require('./medicines'));

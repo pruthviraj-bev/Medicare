@@ -22,7 +22,7 @@ async function start() {
   }
 
   // Person A: start the cron jobs here later, e.g.
-  //   require('./src/jobs/doseScheduler').start();
+  require('./src/jobs/doseScheduler').start();
 
   app.listen(PORT, () => console.log(`API running at http://localhost:${PORT}/api`));
 }

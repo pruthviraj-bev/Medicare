@@ -7,7 +7,11 @@ import Login from './pages/Login';
 import DueNow from './pages/caregiver/DueNow';
 import Today from './pages/caregiver/Today';
 import ManagerDashboard from './pages/manager/Dashboard';
+import ManagerResidents from './pages/manager/Residents';
+import Staff from './pages/manager/Staff';
 import DoctorHome from './pages/doctor/Home';
+import DoctorResidents from './pages/doctor/Residents';
+import ResidentDetail from './pages/shared/ResidentDetail';
 
 export default function App() {
   const { user } = useAuth();
@@ -25,13 +29,16 @@ export default function App() {
 
         {/* ---- Manager ---- */}
         <Route path="/manager" element={<ProtectedRoute roles={['manager']}><ManagerDashboard /></ProtectedRoute>} />
-        {/* Person B: residents + staff pages go here, e.g.
-            <Route path="/manager/residents" element={<ProtectedRoute roles={['manager']}><Residents /></ProtectedRoute>} /> */}
+        <Route path="/manager/residents" element={<ProtectedRoute roles={['manager']}><ManagerResidents /></ProtectedRoute>} />
+        <Route path="/manager/residents/:id" element={<ProtectedRoute roles={['manager']}><ResidentDetail /></ProtectedRoute>} />
+        <Route path="/manager/staff" element={<ProtectedRoute roles={['manager']}><Staff /></ProtectedRoute>} />
         {/* Person C: medicines (inventory) page goes here */}
 
         {/* ---- Doctor ---- */}
         <Route path="/doctor" element={<ProtectedRoute roles={['doctor']}><DoctorHome /></ProtectedRoute>} />
-        {/* Person B: doctor's resident list / detail. Person C: prescribe form */}
+        <Route path="/doctor/residents" element={<ProtectedRoute roles={['doctor']}><DoctorResidents /></ProtectedRoute>} />
+        <Route path="/doctor/residents/:id" element={<ProtectedRoute roles={['doctor']}><ResidentDetail /></ProtectedRoute>} />
+        {/* Person C: prescribe form */}
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

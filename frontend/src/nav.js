@@ -14,13 +14,13 @@ export const navByRole = {
   ],
   manager: [
     { to: '/manager', label: 'Dashboard' },
-    // Person B: { to: '/manager/residents', label: 'Residents' },
-    // Person B: { to: '/manager/staff', label: 'Staff' },
+    { to: '/manager/residents', label: 'Residents' },
+    { to: '/manager/staff', label: 'Staff' },
     // Person C: { to: '/manager/medicines', label: 'Medicines' },
   ],
   doctor: [
     { to: '/doctor', label: 'Home' },
-    // Person B: { to: '/doctor/residents', label: 'Residents' },
+    { to: '/doctor/residents', label: 'Residents' },
     // Person C: { to: '/doctor/prescribe', label: 'Prescribe' },
   ],
 };
