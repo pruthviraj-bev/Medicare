@@ -4,6 +4,7 @@ import api, { errorMessage } from '../../api';
 import { useAuth } from '../../auth/AuthContext';
 import { useToast } from '../../components/Toast';
 import ResidentForm from '../../components/ResidentForm';
+import StopPrescriptionButton from '../../components/StopPrescriptionButton';
 import { medLabel } from '../../utils';
 import '../people.css';
 
@@ -126,6 +127,11 @@ export default function ResidentDetail() {
         </div>
       )}
 
+      {!editing && (
+        <Link className="btn btn-outline btn-small" to={`${backPath}/${resident.id}/history`}
+              style={{ display: 'block', textAlign: 'center', textDecoration: 'none', margin: '0.8rem 0' }}>View dose history</Link>
+      )}
+
       {isManager && !editing && (
         <div className="card">
           <h3>Change caregiver</h3>
@@ -161,10 +167,13 @@ export default function ResidentDetail() {
             <p className="muted small">
               From {niceDate(p.start_date)}{p.end_date ? ` to ${niceDate(p.end_date)}` : ', ongoing'}
             </p>
+            {isDoctor && <StopPrescriptionButton prescription={p} onStopped={load} />}
           </div>
         ))}
-        {/* Person C: add a "Prescribe" button here for doctors, e.g.
-            {isDoctor && <Link className="btn btn-primary btn-small" to={`/doctor/prescribe/${resident.id}`}>Prescribe</Link>} */}
+        {isDoctor && resident.is_active && (
+          <Link className="btn btn-primary btn-small" to={`/doctor/prescribe/${resident.id}`}
+                style={{ display: 'inline-block', marginTop: '0.6rem', textDecoration: 'none' }}>+ Prescribe</Link>
+        )}
       </div>
 
       <div className="card">

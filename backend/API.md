@@ -81,6 +81,7 @@ Specific 409 codes: `EMAIL_EXISTS`, `CAREGIVER_FULL`, `ALREADY_LOGGED`, `STOCK_E
 | Health reports: view | yes | yes | no |
 | Doses: due, today, give, not-given | no | no | yes (own residents) |
 | Doses: missed log | yes | yes | no |
+| Doses: history of one resident | yes | yes | own residents |
 | Dashboard summary | yes | no | no |
 
 ---
@@ -119,7 +120,7 @@ User object (never include `password_hash`):
 ```
 
 ### GET `/users?role=caregiver`
-`role` is optional (`doctor` or `caregiver`). Response `200`: array of user objects. For caregivers, also include `resident_count`:
+`role` is optional (`doctor` or `caregiver`; anything else is `400`). Lists doctors and caregivers, **including inactive ones** (so they can be reactivated). Manager accounts are not listed. Response `200`: array of user objects. For caregivers, also include `resident_count` (their **active** residents):
 ```json
 [ { "id": 3, "name": "Priya Nair", "email": "priya@medcare.test", "role": "caregiver", "is_active": true, "resident_count": 5 } ]
 ```
@@ -133,7 +134,7 @@ Response `201`: the user object. Errors: `400`, `409 EMAIL_EXISTS`.
 
 ### PATCH `/users/:id`
 Any of `name`, `is_active`. Response `200`: the user object.
-Deactivating a caregiver who still has residents returns `409 CONFLICT` ("Reassign their residents first").
+Deactivating a caregiver who still has residents returns `409 CONFLICT` ("Reassign their residents first"). Manager accounts cannot be changed here (`403 FORBIDDEN`).
 
 ---
 
@@ -205,7 +206,7 @@ Medicine object:
 `is_low_stock` = `stock <= low_stock_limit`. `expires_soon` = expiry within 30 days from today. Both are computed by the API, not stored.
 
 ### GET `/medicines`
-Any role. Active medicines only. Optional `?search=para`. Response `200`: array.
+Any role. Active medicines only. Optional `?search=para`. The **manager** may add `&include_inactive=true` to also list deactivated medicines (so they can be reactivated); for other roles it is ignored. Response `200`: array.
 
 ### GET `/medicines/alerts` (manager)
 Response `200`:
@@ -221,7 +222,9 @@ Response `200`:
 
 ### PATCH `/medicines/:id` (manager)
 Any of `name`, `unit`, `low_stock_limit`, `expiry_date`, `is_active`. Response `200`: medicine object.
-(Do not change `stock` here. Use restock so changes are deliberate.)
+(Do not change `stock` here: sending `stock` returns `400`. Use restock so changes are deliberate.)
+
+Deactivating (`is_active: false`) a medicine that is used in an active prescription returns `409 CONFLICT` ("This medicine is used in N active prescription(s). Stop them first.").
 
 ### POST `/medicines/:id/restock` (manager)
 ```json
@@ -246,7 +249,7 @@ Prescription object:
 ```
 
 ### GET `/prescriptions?resident_id=3`
-manager, doctor: any resident. caregiver: only their own residents (`403` otherwise). Active only by default; add `&include_inactive=true` for history. Response `200`: array.
+`resident_id` is required (`400` if missing, `404` if the resident does not exist). manager, doctor: any resident. caregiver: only their own residents (`403` otherwise). Active only by default; add `&include_inactive=true` for history. Response `200`: array.
 
 ### POST `/prescriptions` (doctor)
 ```json
@@ -267,7 +270,7 @@ Rules:
 Response `201`: prescription object.
 
 ### PATCH `/prescriptions/:id/stop` (doctor)
-No body. Sets `is_active = false` and `end_date` to today. Pending doses of today after now are left to be marked missed by the cron job. Response `200`: prescription object.
+No body. Sets `is_active = false` and `end_date` to today (an earlier end date is kept, and it is never before `start_date`). **All doses of this prescription that are still `pending` are deleted**, so a stopped medicine can no longer be given or show up as "missed". Doses already `given` or `missed` stay as history. Stopping a prescription that is already stopped returns `409 CONFLICT`. Response `200`: prescription object.
 
 ---
 
@@ -355,6 +358,28 @@ If the new stock is at or below `low_stock_limit`, `is_low_stock` is `true`, so 
 
 ### GET `/doses/missed?from=2026-11-01&to=2026-12-01&resident_id=1` (manager, doctor)
 `from` and `to` default to the last 7 days. `resident_id` is optional. Newest first. Response `200`: array of dose objects (all with `status: "missed"`).
+
+### GET `/doses/history?resident_id=1&from=2026-11-01&to=2026-12-06&status=given` (manager, doctor, caregiver)
+Every dose of **one resident**: `given`, `missed` and `pending`, newest first (by `scheduled_at`).
+
+| Query | Required | Rules |
+|---|---|---|
+| `resident_id` | yes | `400` if missing or not a number, `404` if the resident does not exist |
+| `from`, `to` | no | Real dates `YYYY-MM-DD` (both inclusive). Default: the last 7 days (`to` = today, `from` = `to` minus 6 days). `400` if `from` is after `to`, or the range is longer than **92 days** |
+| `status` | no | `pending`, `given` or `missed` (anything else is `400`) |
+
+A caregiver may only read the history of **their own** residents (`403` otherwise). Response `200`: array of dose objects, each with one extra field, `given_by_name` (the caregiver's name, or `null` if the dose was not given):
+```json
+[
+  {
+    "id": 31, "scheduled_at": "2026-12-06 20:00:00", "status": "given",
+    "resident_id": 1, "resident_name": "Lakshmi Devi", "allergies": null,
+    "medicine_name": "Metformin 500 mg", "dosage": "500 mg",
+    "quantity_per_dose": 1, "instructions": "After food",
+    "given_at": "2026-12-06 20:40:00", "given_by": 3, "given_by_name": "Priya Nair", "note": null
+  }
+]
+```
 
 ---
 
