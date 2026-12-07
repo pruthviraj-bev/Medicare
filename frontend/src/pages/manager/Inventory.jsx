@@ -1,10 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import api, { errorMessage } from '../../api';
 import { useToast } from '../../components/Toast';
 import '../people.css';
 import '../medicine.css';
 
 const todayStr = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
+const FILTER_ALIASES = { low_stock: 'low', expiring_soon: 'expiring' };
+const VALID_FILTERS = new Set(['all', 'low', 'expiring', 'inactive']);
+
+function normalizeFilter(raw) {
+  const mapped = FILTER_ALIASES[raw] || raw;
+  return VALID_FILTERS.has(mapped) ? mapped : 'all';
+}
 
 // 'expired' | 'soon' | null
 function expiryState(m) {
@@ -16,11 +24,17 @@ function expiryState(m) {
 // Manager: medicine inventory. List, search, filter, add, edit, restock, deactivate.
 export default function Inventory() {
   const toast = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filter = normalizeFilter(searchParams.get('filter'));
   const [meds, setMeds] = useState(null);
   const [error, setError] = useState('');
-  const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [adding, setAdding] = useState(false);
+
+  function changeFilter(next) {
+    if (next === 'all') setSearchParams({}, { replace: true });
+    else setSearchParams({ filter: next }, { replace: true });
+  }
 
   const load = useCallback(async () => {
     try {
@@ -78,7 +92,7 @@ export default function Inventory() {
 
       <div className="filters">
         {[['all', 'All'], ['low', 'Low stock'], ['expiring', 'Expiring'], ['inactive', 'Inactive']].map(([value, label]) => (
-          <button key={value} className={`chip ${filter === value ? 'chip-on' : ''}`} onClick={() => setFilter(value)}>
+          <button key={value} className={`chip ${filter === value ? 'chip-on' : ''}`} onClick={() => changeFilter(value)}>
             {label} {counts[value]}
           </button>
         ))}

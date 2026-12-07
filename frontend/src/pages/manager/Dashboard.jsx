@@ -32,8 +32,12 @@ export default function ManagerDashboard() {
       <div className="tiles">
         <Tile label="Residents" value={data.residents} />
         <Tile label="Caregivers" value={data.caregivers} />
-        <Tile label="Low stock" value={data.low_stock_count} tone={data.low_stock_count ? 'warn' : undefined} />
-        <Tile label="Expiring soon" value={data.expiring_soon_count} tone={data.expiring_soon_count ? 'warn' : undefined} />
+        <Link to="/manager/medicines?filter=low" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <Tile label="Low stock" value={data.low_stock_count} tone={data.low_stock_count ? 'warn' : undefined} />
+        </Link>
+        <Link to="/manager/medicines?filter=expiring" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <Tile label="Expiring soon" value={data.expiring_soon_count} tone={data.expiring_soon_count ? 'warn' : undefined} />
+        </Link>
       </div>
     </section>
   );
