@@ -16,11 +16,11 @@ export const navByRole = {
     { to: '/manager', label: 'Dashboard' },
     { to: '/manager/residents', label: 'Residents' },
     { to: '/manager/staff', label: 'Staff' },
-    // Person C: { to: '/manager/medicines', label: 'Medicines' },
+    { to: '/manager/medicines', label: 'Medicines' },
   ],
   doctor: [
     { to: '/doctor', label: 'Home' },
     { to: '/doctor/residents', label: 'Residents' },
-    // Person C: { to: '/doctor/prescribe', label: 'Prescribe' },
+    { to: '/doctor/prescribe', label: 'Prescribe' },
   ],
 };
