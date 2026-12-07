@@ -15,6 +15,7 @@ import DoctorResidents from './pages/doctor/Residents';
 import PrescribePick from './pages/doctor/PrescribePick';
 import Prescribe from './pages/doctor/Prescribe';
 import ResidentDetail from './pages/shared/ResidentDetail';
+import MissedDoses from './pages/shared/MissedDoses';
 
 export default function App() {
   const { user } = useAuth();
@@ -36,6 +37,7 @@ export default function App() {
         <Route path="/manager/residents/:id" element={<ProtectedRoute roles={['manager']}><ResidentDetail /></ProtectedRoute>} />
         <Route path="/manager/staff" element={<ProtectedRoute roles={['manager']}><Staff /></ProtectedRoute>} />
         <Route path="/manager/medicines" element={<ProtectedRoute roles={['manager']}><Inventory /></ProtectedRoute>} />
+        <Route path="/manager/missed" element={<ProtectedRoute roles={['manager']}><MissedDoses /></ProtectedRoute>} />
 
         {/* ---- Doctor ---- */}
         <Route path="/doctor" element={<ProtectedRoute roles={['doctor']}><DoctorHome /></ProtectedRoute>} />
@@ -43,6 +45,7 @@ export default function App() {
         <Route path="/doctor/residents/:id" element={<ProtectedRoute roles={['doctor']}><ResidentDetail /></ProtectedRoute>} />
         <Route path="/doctor/prescribe" element={<ProtectedRoute roles={['doctor']}><PrescribePick /></ProtectedRoute>} />
         <Route path="/doctor/prescribe/:residentId" element={<ProtectedRoute roles={['doctor']}><Prescribe /></ProtectedRoute>} />
+        <Route path="/doctor/missed" element={<ProtectedRoute roles={['doctor']}><MissedDoses /></ProtectedRoute>} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

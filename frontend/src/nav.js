@@ -17,10 +17,12 @@ export const navByRole = {
     { to: '/manager/residents', label: 'Residents' },
     { to: '/manager/staff', label: 'Staff' },
     { to: '/manager/medicines', label: 'Medicines' },
+    { to: '/manager/missed', label: 'Missed' },
   ],
   doctor: [
     { to: '/doctor', label: 'Home' },
     { to: '/doctor/residents', label: 'Residents' },
     { to: '/doctor/prescribe', label: 'Prescribe' },
+    { to: '/doctor/missed', label: 'Missed' },
   ],
 };

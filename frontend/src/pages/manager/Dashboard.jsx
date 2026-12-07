@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import api, { errorMessage } from '../../api';
 
 // Manager home: today's numbers from GET /api/dashboard/summary.
@@ -25,6 +26,7 @@ export default function ManagerDashboard() {
         <Tile label="Pending" value={d.pending} />
         <Tile label="Missed" value={d.missed} tone={d.missed ? 'bad' : undefined} />
       </div>
+      <p style={{ margin: '0.7rem 0 0' }}><Link to="/manager/missed" style={{ color: 'var(--teal)', fontWeight: 600 }}>View the missed-dose log &rarr;</Link></p>
 
       <h3 className="section-title">Home</h3>
       <div className="tiles">
