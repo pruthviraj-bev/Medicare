@@ -7,6 +7,7 @@ router.get('/health', (req, res) => res.json({ status: 'ok' }));
 // ---- Person A -------------------------------------------------------------
 router.use('/auth', require('./auth'));
 router.use('/doses', require('./doses'));
+router.use('/doses', require('./doseHistory'));
 router.use('/dashboard', require('./dashboard'));
 
 // ---- Person B -------------------------------------------------------------

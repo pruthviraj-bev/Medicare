@@ -127,6 +127,11 @@ export default function ResidentDetail() {
         </div>
       )}
 
+      {!editing && (
+        <Link className="btn btn-outline btn-small" to={`${backPath}/${resident.id}/history`}
+              style={{ display: 'block', textAlign: 'center', textDecoration: 'none', margin: '0.8rem 0' }}>View dose history</Link>
+      )}
+
       {isManager && !editing && (
         <div className="card">
           <h3>Change caregiver</h3>

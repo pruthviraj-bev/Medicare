@@ -16,6 +16,7 @@ import PrescribePick from './pages/doctor/PrescribePick';
 import Prescribe from './pages/doctor/Prescribe';
 import ResidentDetail from './pages/shared/ResidentDetail';
 import MissedDoses from './pages/shared/MissedDoses';
+import DoseHistory from './pages/shared/DoseHistory';
 
 export default function App() {
   const { user } = useAuth();
@@ -35,6 +36,7 @@ export default function App() {
         <Route path="/manager" element={<ProtectedRoute roles={['manager']}><ManagerDashboard /></ProtectedRoute>} />
         <Route path="/manager/residents" element={<ProtectedRoute roles={['manager']}><ManagerResidents /></ProtectedRoute>} />
         <Route path="/manager/residents/:id" element={<ProtectedRoute roles={['manager']}><ResidentDetail /></ProtectedRoute>} />
+        <Route path="/manager/residents/:id/history" element={<ProtectedRoute roles={['manager']}><DoseHistory /></ProtectedRoute>} />
         <Route path="/manager/staff" element={<ProtectedRoute roles={['manager']}><Staff /></ProtectedRoute>} />
         <Route path="/manager/medicines" element={<ProtectedRoute roles={['manager']}><Inventory /></ProtectedRoute>} />
         <Route path="/manager/missed" element={<ProtectedRoute roles={['manager']}><MissedDoses /></ProtectedRoute>} />
@@ -43,6 +45,7 @@ export default function App() {
         <Route path="/doctor" element={<ProtectedRoute roles={['doctor']}><DoctorHome /></ProtectedRoute>} />
         <Route path="/doctor/residents" element={<ProtectedRoute roles={['doctor']}><DoctorResidents /></ProtectedRoute>} />
         <Route path="/doctor/residents/:id" element={<ProtectedRoute roles={['doctor']}><ResidentDetail /></ProtectedRoute>} />
+        <Route path="/doctor/residents/:id/history" element={<ProtectedRoute roles={['doctor']}><DoseHistory /></ProtectedRoute>} />
         <Route path="/doctor/prescribe" element={<ProtectedRoute roles={['doctor']}><PrescribePick /></ProtectedRoute>} />
         <Route path="/doctor/prescribe/:residentId" element={<ProtectedRoute roles={['doctor']}><Prescribe /></ProtectedRoute>} />
         <Route path="/doctor/missed" element={<ProtectedRoute roles={['doctor']}><MissedDoses /></ProtectedRoute>} />
